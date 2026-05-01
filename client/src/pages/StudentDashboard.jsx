@@ -7,6 +7,7 @@ import PaymentResult from '../components/PaymentResult';
 import ProfileSection from '../components/ProfileSection';
 import Toast from '../components/Toast';
 import Spinner, { FullPageSpinner } from '../components/Spinner';
+import emailjs from '@emailjs/browser';
 
 const StudentDashboard = () => {
   const { user } = useAuth();
@@ -99,6 +100,27 @@ const StudentDashboard = () => {
       setPaymentResult(res.data.data);
       if (res.data.data.paymentStatus === 'Success') {
         setToast({ message: 'Payment successful!', type: 'success' });
+
+        // Send email notification using EmailJS
+        const templateParams = {
+          to_email: user?.email,
+          user_email: user?.email,
+          user_name: user?.name || 'User',
+          event_name: selectedEvent?.eventName || 'Event',
+          date: selectedEvent?.dateTime ? new Date(selectedEvent.dateTime).toLocaleDateString() : 'TBD',
+          payment_status: 'Successful'
+        };
+
+        emailjs.send(
+          'service_wu8boia',
+          'template_nbqpf0i',
+          templateParams,
+          'foAeiyBGTnBABXXBk'
+        ).then(
+          (response) => console.log('Email sent successfully!', response.status, response.text),
+          (err) => console.error('Failed to send email.', err)
+        );
+
       } else {
         setToast({ message: 'Payment failed. Tickets released.', type: 'error' });
         // Re-fetch events to get updated ticket counts
@@ -164,9 +186,8 @@ const StudentDashboard = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-sm font-medium transition-all ${
-                activeTab === tab.id ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'
-              }`}
+              className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-sm font-medium transition-all ${activeTab === tab.id ? 'bg-white text-indigo-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                }`}
             >
               <span>{tab.icon}</span>
               <span className="hidden sm:inline">{tab.label}</span>
